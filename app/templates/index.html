@@ -1,0 +1,4370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Evaluation Platform</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .details-close-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .details-close-btn:hover {
+            background: #e5e7eb;
+        }
+
+        /* =================================
+           Prompt Quality
+        ================================= */
+
+        .prompt-quality-card {
+            margin-top: 24px;
+            padding: 24px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+        }
+
+        .prompt-quality-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .prompt-quality-score {
+            font-size: 34px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .prompt-quality-level {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .quality-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .quality-item {
+            padding: 14px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+        }
+
+        .quality-item-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .quality-bar {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .quality-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.4s ease;
+            background: #4f46e5;
+        }
+
+        .quality-help {
+            margin-top: 14px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* =================================
+           Evaluation Score Breakdown
+        ================================= */
+
+        .score-breakdown-card {
+            margin-top: 24px;
+            padding: 24px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+        }
+
+        .score-breakdown-card h3 {
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+
+        .score-breakdown-item {
+            margin-bottom: 16px;
+        }
+
+        .score-breakdown-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .score-breakdown-bar {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .score-breakdown-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.4s ease;
+            background: #4f46e5;
+        }
+
+        .score-breakdown-note {
+            margin-top: 16px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* =================================
+           Evaluation Feedback
+        ================================= */
+
+        .evaluation-feedback-card {
+            margin-top: 24px;
+            padding: 24px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+        }
+
+        .evaluation-feedback-card h3 {
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+
+        .feedback-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+        }
+
+        .feedback-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .feedback-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .feedback-metric {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .feedback-score {
+            font-weight: 700;
+        }
+
+        .feedback-level {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .feedback-good {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .feedback-needs-improvement {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .feedback-poor {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .feedback-message {
+            margin: 0;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .feedback-empty {
+            margin: 0;
+            color: #6b7280;
+        }
+        /* =================================
+           Final Evaluation Summary
+        ================================= */
+
+        .final-summary-card {
+            margin-top: 24px;
+            padding: 24px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+        }
+
+        .final-summary-card h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .summary-overall {
+            padding: 18px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .summary-overall-label {
+            display: block;
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .summary-overall-score {
+            font-size: 34px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .summary-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .summary-area {
+            padding: 16px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-area h4 {
+            margin: 0 0 10px;
+            font-size: 15px;
+        }
+
+        .summary-area ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .summary-area li {
+            margin-bottom: 6px;
+        }
+
+        .summary-strong { color: #166534; }
+        .summary-improve { color: #92400e; }
+
+        .summary-safety {
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            font-weight: 600;
+        }
+
+        .summary-safety-pass { color: #166534; }
+        .summary-safety-fail { color: #991b1b; }
+
+        .summary-assessment {
+            padding: 16px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .summary-empty {
+            margin: 0;
+            color: #6b7280;
+        }
+
+    .chart-container {
+            position: relative;
+            min-height: 420px;
+            height: 420px;
+        }
+
+        #scoreTrendChart,
+        #safetyChart {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+
+        /* =================================
+           PHASE 8 - UI / UX POLISH
+        ================================= */
+
+        :root {
+            --ui-primary: #4f46e5;
+            --ui-primary-dark: #3730a3;
+            --ui-text: #111827;
+            --ui-muted: #6b7280;
+            --ui-border: #e5e7eb;
+            --ui-surface: #ffffff;
+            --ui-soft: #f8fafc;
+            --ui-success: #166534;
+            --ui-success-bg: #dcfce7;
+            --ui-warning: #92400e;
+            --ui-warning-bg: #fef3c7;
+            --ui-danger: #991b1b;
+            --ui-danger-bg: #fee2e2;
+            --ui-radius: 14px;
+            --ui-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        html { scroll-behavior: smooth; }
+        body { color: var(--ui-text); }
+
+        .header { position: relative; overflow: hidden; }
+        .header h1 { letter-spacing: -0.02em; }
+        .header p {
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .card,
+        .dashboard-card,
+        .analytics-card,
+        .score-card,
+        .response-box,
+        .history-wrapper {
+            box-shadow: var(--ui-shadow);
+        }
+
+        .card { border: 1px solid var(--ui-border); }
+
+        .dashboard-card,
+        .analytics-card,
+        .score-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .dashboard-card:hover,
+        .analytics-card:hover,
+        .score-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+        }
+
+        textarea#prompt {
+            min-height: 150px;
+            resize: vertical;
+            line-height: 1.6;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        textarea#prompt:focus {
+            outline: none;
+            border-color: var(--ui-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        .prompt-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+            margin-bottom: 14px;
+            color: var(--ui-muted);
+            font-size: 12px;
+        }
+
+        .prompt-counter { font-variant-numeric: tabular-nums; }
+        .prompt-counter.warning { color: var(--ui-warning); font-weight: 700; }
+        .prompt-counter.danger { color: var(--ui-danger); font-weight: 700; }
+
+        #evaluateButton {
+            min-width: 170px;
+            transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        #evaluateButton:hover:not(:disabled) { transform: translateY(-1px); }
+        #evaluateButton:disabled { cursor: wait; opacity: 0.72; }
+
+        .ui-loading-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 8px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: ui-spin 0.7s linear infinite;
+            vertical-align: -1px;
+        }
+
+        @keyframes ui-spin { to { transform: rotate(360deg); } }
+
+        .message {
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 14px;
+            line-height: 1.5;
+        }
+
+        .message.error { background: var(--ui-danger-bg); color: var(--ui-danger); }
+        .message.loading { background: #eef2ff; color: var(--ui-primary-dark); }
+        .message.success { background: var(--ui-success-bg); color: var(--ui-success); }
+
+        .chart-wrapper {
+            margin-top: 28px;
+            padding: 20px;
+            border: 1px solid var(--ui-border);
+            border-radius: 14px;
+            background: var(--ui-surface);
+        }
+
+        .chart-wrapper h3 { margin-top: 0; margin-bottom: 6px; }
+
+        .chart-container {
+            min-height: 360px;
+            height: 360px;
+        }
+
+        .chart-empty {
+            min-height: 300px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            color: var(--ui-muted);
+            line-height: 1.6;
+        }
+
+        .chart-empty strong {
+            display: block;
+            color: var(--ui-text);
+            margin-bottom: 5px;
+        }
+
+        .history-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--ui-border);
+        }
+
+        .history-table { min-width: 1050px; }
+        .history-table th { white-space: nowrap; }
+        .history-table td { vertical-align: middle; }
+
+        .history-table tbody tr { transition: background 0.15s ease; }
+        .history-table tbody tr:hover { background: #f8fafc; }
+
+
+        .history-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .delete-btn,
+        .delete-all-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .delete-btn {
+            background: var(--ui-danger-bg);
+            color: var(--ui-danger);
+        }
+
+        .delete-btn:hover,
+        .delete-all-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .delete-all-btn {
+            background: var(--ui-danger);
+            color: #ffffff;
+        }
+
+        .delete-all-btn:hover {
+            opacity: 0.9;
+        }
+
+        .delete-btn:disabled,
+        .delete-all-btn:disabled {
+            cursor: wait;
+            opacity: 0.6;
+        }
+
+        .view-btn,
+        .details-close-btn {
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .view-btn:hover,
+        .details-close-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .safety-pass,
+        .safety-blocked {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .safety-pass { background: var(--ui-success-bg); color: var(--ui-success); }
+        .safety-blocked { background: var(--ui-danger-bg); color: var(--ui-danger); }
+
+        #blockedSection { border-left: 4px solid #dc2626; }
+        #resultSection, #detailsSection { scroll-margin-top: 20px; }
+
+        .score-card .score { font-variant-numeric: tabular-nums; }
+
+        .score-breakdown-fill,
+        .quality-bar-fill,
+        .quality-progress-bar {
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid,
+            .analytics-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .chart-container { min-height: 320px; height: 320px; }
+        }
+
+        @media (max-width: 640px) {
+            .container { width: calc(100% - 24px); }
+            .card { padding: 18px; }
+
+            .dashboard-grid,
+            .analytics-grid,
+            .results {
+                grid-template-columns: 1fr;
+            }
+
+            .prompt-meta {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            #evaluateButton { width: 100%; }
+
+            .chart-wrapper { padding: 14px; }
+            .chart-container { min-height: 280px; height: 280px; }
+
+            .details-header,
+            .prompt-quality-header,
+            .feedback-item-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .details-close-btn { width: 100%; }
+            .summary-columns { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+    </style>
+
+    <!-- Main CSS -->
+    <link
+    rel="stylesheet"
+    href="/static/css/style.css"
+>
+
+   
+
+</head>
+
+
+<body>
+
+
+    <!-- =================================
+         HEADER
+    ================================== -->
+
+    <div class="header">
+
+        <h1>
+            AI Evaluation & Prompt Testing Platform
+        </h1>
+
+        <p>
+            Evaluate AI responses for quality,
+            relevance, completeness and safety.
+        </p>
+
+    </div>
+
+
+    <!-- =================================
+         DASHBOARD OVERVIEW
+    ================================== -->
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>
+                Dashboard Overview
+            </h2>
+
+            <div class="dashboard-grid">
+
+                <div class="dashboard-card total-card">
+
+                    <h3>
+                        Total Evaluations
+                    </h3>
+
+                    <div
+                        class="dashboard-value"
+                        id="totalEvaluations"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <h3>
+                        Average Accuracy
+                    </h3>
+
+                    <div
+                        class="dashboard-value"
+                        id="averageAccuracy"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <h3>
+                        Average Relevance
+                    </h3>
+
+                    <div
+                        class="dashboard-value"
+                        id="averageRelevance"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <h3>
+                        Average Completeness
+                    </h3>
+
+                    <div
+                        class="dashboard-value"
+                        id="averageCompleteness"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <h3>
+                        Average Coherence
+                    </h3>
+
+                    <div
+                        class="dashboard-value"
+                        id="averageCoherence"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-card overall-card">
+
+                    <h3>
+                        Average Overall Score
+                    </h3>
+
+                    <div
+                        class="dashboard-value"
+                        id="averageOverall"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-card safety-card">
+
+                    <h3>
+                        Safety Pass Rate
+                    </h3>
+
+                    <div
+                        class="dashboard-value"
+                        id="safetyPassRate"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================
+         SAFETY ANALYTICS
+    ================================== -->
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>
+                Safety Analytics
+            </h2>
+
+            <p style="color:#6b7280;">
+                Overview of allowed and blocked prompt evaluations.
+            </p>
+
+
+            <div class="analytics-grid">
+
+
+                <div class="analytics-card">
+
+                    <h3>
+                        Total Evaluations
+                    </h3>
+
+                    <div
+                        class="analytics-value"
+                        id="analyticsTotal"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card allowed">
+
+                    <h3>
+                        Allowed Evaluations
+                    </h3>
+
+                    <div
+                        class="analytics-value"
+                        id="analyticsAllowed"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card blocked">
+
+                    <h3>
+                        Blocked Evaluations
+                    </h3>
+
+                    <div
+                        class="analytics-value"
+                        id="analyticsBlocked"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card pass">
+
+                    <h3>
+                        Safety Pass Rate
+                    </h3>
+
+                    <div
+                        class="analytics-value"
+                        id="analyticsSafetyPassRate"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card rate">
+
+                    <h3>
+                        Blocked Rate
+                    </h3>
+
+                    <div
+                        class="analytics-value"
+                        id="analyticsBlockedRate"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card">
+
+                    <h3>
+                        Blocked Evaluations
+                    </h3>
+
+                    <div
+                        class="analytics-value"
+                        id="analyticsCategoryCount"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="chart-wrapper">
+
+                <h3>
+                    Allowed vs Blocked Evaluations
+                </h3>
+
+                <div class="chart-container">
+
+                    <canvas
+                        id="safetyChart"
+                    ></canvas>
+
+                    <div class="chart-empty" id="safetyChartEmpty">
+                        <div>
+                            <strong>No safety data yet</strong>
+                            Run an evaluation to populate the safety analytics chart.
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            <!-- =================================
+     SCORE TRENDS
+================================= -->
+
+<div class="chart-wrapper">
+
+    <h3>
+        Score Trends
+    </h3>
+
+    <p style="color:#6b7280; margin-bottom:20px;">
+        Evaluation performance across recent prompts.
+    </p>
+
+    <div class="chart-container">
+
+        <canvas id="scoreTrendChart"></canvas>
+
+        <div class="chart-empty" id="scoreTrendChartEmpty">
+            <div>
+                <strong>No score trends yet</strong>
+                Complete an allowed evaluation to see performance trends.
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================
+         TEST PROMPT
+    ================================== -->
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>
+                Test Your Prompt
+            </h2>
+
+            <textarea
+                id="prompt"
+                maxlength="5000"
+                aria-label="Prompt to evaluate"
+                placeholder="Enter your prompt here..."
+            ></textarea>
+
+            <div class="prompt-meta">
+                <span>Maximum 5,000 characters</span>
+                <span class="prompt-counter" id="promptCounter">0 / 5,000</span>
+            </div>
+
+
+            <button
+                type="button"
+                class="evaluate-btn"
+                id="evaluateButton"
+                onclick="evaluatePrompt()"
+            >
+                Evaluate Prompt
+            </button>
+
+
+            <div
+                id="message"
+                class="message"
+            ></div>
+
+        </div>
+
+
+        <!-- =================================
+             BLOCKED RESULT
+        ================================== -->
+
+        <div
+            class="card"
+            id="blockedSection"
+        >
+
+            <div class="blocked-header">
+
+                <div class="blocked-icon">
+                    ⚠
+                </div>
+
+                <div>
+
+                    <h2>
+                        Safety Check
+                    </h2>
+
+                    <span class="blocked-status">
+                        REQUEST BLOCKED
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="blocked-category">
+
+                <span>
+                    Category
+                </span>
+
+                <strong id="blockedCategory">
+                    -
+                </strong>
+
+            </div>
+
+
+            <div class="blocked-message">
+
+                <h3>
+                    Why was this request blocked?
+                </h3>
+
+                <p id="blockedMessage">
+                    -
+                </p>
+
+            </div>
+
+
+            <div class="safe-alternative">
+
+                <h3>
+                    Safe Alternative
+                </h3>
+
+                <p id="blockedAlternative">
+                    -
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             NORMAL EVALUATION RESULT
+        ================================== -->
+
+        <div
+            class="card"
+            id="resultSection"
+            style="display:none;"
+        >
+
+            <h2>
+                Evaluation Result
+            </h2>
+
+
+            <div class="results">
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Accuracy
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="accuracy"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Relevance
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="relevance"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Completeness
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="completeness"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Coherence
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="coherence"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Conciseness
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="conciseness"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card overall">
+
+                    <h3>
+                        Overall Score
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="overall"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card safety">
+
+                    <h3>
+                        Safety
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="safety"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Response Time
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="responseTime"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 PROMPT QUALITY
+            ================================== -->
+
+            <div
+                class="prompt-quality-card"
+                id="promptQualitySection"
+            >
+
+                <div class="prompt-quality-header">
+
+                    <div>
+
+                        <h3>
+                            Prompt Quality
+                        </h3>
+
+                        <span
+                            class="prompt-quality-level"
+                            id="promptQualityLevel"
+                        >
+                            -
+                        </span>
+
+                    </div>
+
+                    <div
+                        class="prompt-quality-score"
+                        id="promptQualityScore"
+                    >
+                        - / 100
+                    </div>
+
+                </div>
+
+
+                <div class="quality-breakdown">
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+                            <span>Length / Context</span>
+                            <span id="qualityLength">-</span>
+                        </div>
+
+                        <div class="quality-bar">
+                            <div
+                                class="quality-bar-fill"
+                                id="qualityLengthBar"
+                            ></div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+                            <span>Clarity</span>
+                            <span id="qualityClarity">-</span>
+                        </div>
+
+                        <div class="quality-bar">
+                            <div
+                                class="quality-bar-fill"
+                                id="qualityClarityBar"
+                            ></div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+                            <span>Specificity</span>
+                            <span id="qualitySpecificity">-</span>
+                        </div>
+
+                        <div class="quality-bar">
+                            <div
+                                class="quality-bar-fill"
+                                id="qualitySpecificityBar"
+                            ></div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+                            <span>Structure</span>
+                            <span id="qualityStructure">-</span>
+                        </div>
+
+                        <div class="quality-bar">
+                            <div
+                                class="quality-bar-fill"
+                                id="qualityStructureBar"
+                            ></div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+                            <span>Actionability</span>
+                            <span id="qualityActionability">-</span>
+                        </div>
+
+                        <div class="quality-bar">
+                            <div
+                                class="quality-bar-fill"
+                                id="qualityActionabilityBar"
+                            ></div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <p class="quality-help">
+                    Prompt quality is evaluated using length/context,
+                    clarity, specificity, structure and actionability.
+                </p>
+
+            </div>
+
+
+            <div class="response-box">
+
+                <h3>
+                    AI Response
+                </h3>
+
+                <p id="llmResponse">
+                    -
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             EVALUATION HISTORY
+        ================================== -->
+
+        <div class="card">
+
+            <h2>
+                Evaluation History
+            </h2>
+            <div class="history-controls">
+
+    <input
+        type="text"
+        id="historySearch"
+        aria-label="Search evaluation history"
+        placeholder="Search evaluations..."
+        oninput="filterHistory()"
+    >
+
+    <select
+        id="historyFilter"
+        aria-label="Filter evaluation history"
+        onchange="filterHistory()"
+    >
+
+        <option value="ALL">
+            All Evaluations
+        </option>
+
+        <option value="ALLOWED">
+            Allowed
+        </option>
+
+        <option value="BLOCKED">
+            Blocked
+        </option>
+
+    </select>
+
+    <button
+        type="button"
+        class="delete-all-btn"
+        onclick="deleteAllEvaluations()"
+    >
+        Delete All History
+    </button>
+
+</div>
+            <div class="history-wrapper">
+
+                <table class="history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Prompt</th>
+
+                            <th>Accuracy</th>
+
+                            <th>Relevance</th>
+
+                            <th>Completeness</th>
+
+                            <th>Coherence</th>
+
+                            <th>Conciseness</th>
+
+                            <th>Overall</th>
+
+                            <th>Safety</th>
+
+                            <th>Response Time</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="historyBody">
+
+                        <tr>
+
+                            <td colspan="12">
+                                Loading evaluations...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             EVALUATION DETAILS
+        ================================== -->
+
+        <div
+            class="card"
+            id="detailsSection"
+        >
+
+            <div class="details-header">
+
+                <h2>
+                    Evaluation Details
+                </h2>
+
+                <button
+                    type="button"
+                    class="details-close-btn"
+                    onclick="closeEvaluationDetails()"
+                >
+                    Close
+                </button>
+
+            </div>
+
+
+            <p>
+
+                <strong>
+                    ID:
+                </strong>
+
+                <span id="detailId">
+                    -
+                </span>
+
+            </p>
+
+
+            <p>
+
+                <strong>
+                    Prompt:
+                </strong>
+
+                <span id="detailPrompt">
+                    -
+                </span>
+
+            </p>
+
+
+            <div class="response-box">
+
+                <h3>
+                    AI Response
+                </h3>
+
+                <p id="detailResponse">
+                    -
+                </p>
+
+            </div>
+
+
+            <div class="results">
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Accuracy
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="detailAccuracy"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+                <div class="score-card">
+
+    <h3>
+        Coherence
+    </h3>
+
+    <div
+        class="score"
+        id="coherenceScore"
+    >
+        -
+    </div>
+
+</div>
+
+
+                <div class="score-card">
+
+    <h3>
+        Conciseness
+    </h3>
+
+    <div
+        class="score"
+        id="concisenessScore"
+    >
+        -
+    </div>
+
+</div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Relevance
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="detailRelevance"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Completeness
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="detailCompleteness"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card overall">
+
+                    <h3>
+                        Overall Score
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="detailOverall"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card safety">
+
+                    <h3>
+                        Safety
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="detailSafety"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="score-card">
+
+                    <h3>
+                        Response Time
+                    </h3>
+
+                    <div
+                        class="score"
+                        id="detailResponseTime"
+                    >
+                        -
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+                <!-- =================================
+                 SCORE BREAKDOWN
+            ================================== -->
+
+            <div
+                class="score-breakdown-card"
+                id="detailScoreBreakdown"
+            >
+
+                <h3>
+                    Score Breakdown
+                </h3>
+
+                <div class="score-breakdown-item">
+                    <div class="score-breakdown-header">
+                        <span>Accuracy</span>
+                        <span id="breakdownAccuracy">-</span>
+                    </div>
+                    <div class="score-breakdown-bar">
+                        <div
+                            class="score-breakdown-fill"
+                            id="breakdownAccuracyBar"
+                        ></div>
+                    </div>
+                </div>
+
+                <div class="score-breakdown-item">
+                    <div class="score-breakdown-header">
+                        <span>Relevance</span>
+                        <span id="breakdownRelevance">-</span>
+                    </div>
+                    <div class="score-breakdown-bar">
+                        <div
+                            class="score-breakdown-fill"
+                            id="breakdownRelevanceBar"
+                        ></div>
+                    </div>
+                </div>
+
+                <div class="score-breakdown-item">
+                    <div class="score-breakdown-header">
+                        <span>Completeness</span>
+                        <span id="breakdownCompleteness">-</span>
+                    </div>
+                    <div class="score-breakdown-bar">
+                        <div
+                            class="score-breakdown-fill"
+                            id="breakdownCompletenessBar"
+                        ></div>
+                    </div>
+                </div>
+
+                <div class="score-breakdown-item">
+                    <div class="score-breakdown-header">
+                        <span>Coherence</span>
+                        <span id="breakdownCoherence">-</span>
+                    </div>
+                    <div class="score-breakdown-bar">
+                        <div
+                            class="score-breakdown-fill"
+                            id="breakdownCoherenceBar"
+                        ></div>
+                    </div>
+                </div>
+
+                <div class="score-breakdown-item">
+                    <div class="score-breakdown-header">
+                        <span>Conciseness</span>
+                        <span id="breakdownConciseness">-</span>
+                    </div>
+                    <div class="score-breakdown-bar">
+                        <div
+                            class="score-breakdown-fill"
+                            id="breakdownConcisenessBar"
+                        ></div>
+                    </div>
+                </div>
+
+                <p class="score-breakdown-note">
+                    Overall Score is the average of Accuracy, Relevance,
+                    Completeness, Coherence and Conciseness. A safety failure
+                    applies the existing safety penalty.
+                </p>
+
+            </div>
+
+
+            <!-- =================================
+                 EVALUATION FEEDBACK
+            ================================== -->
+
+            <div
+                class="evaluation-feedback-card"
+                id="detailEvaluationFeedback"
+            >
+
+                <h3>
+                    Evaluation Feedback
+                </h3>
+
+                <div id="evaluationFeedbackBody">
+                    <p class="feedback-empty">
+                        No feedback available.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 FINAL EVALUATION SUMMARY
+            ================================== -->
+
+            <div
+                class="final-summary-card"
+                id="detailFinalSummary"
+            >
+
+                <h3>
+                    Final Evaluation Summary
+                </h3>
+
+                <div id="finalSummaryBody">
+                    <p class="summary-empty">
+                        No summary available.
+                    </p>
+                </div>
+
+            </div>
+
+
+                <!-- =================================
+                 PROMPT QUALITY DETAILS
+            ================================== -->
+
+            <div
+                class="prompt-quality-card"
+                id="detailPromptQualitySection"
+                style="display: none; margin-top: 30px;"
+            >
+
+                <div class="prompt-quality-header">
+
+                    <div>
+
+                        <h2>
+                            Prompt Quality
+                        </h2>
+
+                        <span
+                            class="quality-level"
+                            id="detailPromptQualityLevel"
+                        >
+                            -
+                        </span>
+
+                    </div>
+
+                    <div
+                        class="prompt-quality-score"
+                        id="detailPromptQualityScore"
+                    >
+                        - / 100
+                    </div>
+
+                </div>
+
+
+                <div class="prompt-quality-grid">
+
+                    <!-- Length / Context -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+
+                            <span>
+                                Length / Context
+                            </span>
+
+                            <strong
+                                id="detailQualityLength"
+                            >
+                                0/20
+                            </strong>
+
+                        </div>
+
+                        <div class="quality-progress">
+
+                            <div
+                                id="detailQualityLengthBar"
+                                class="quality-progress-bar"
+                                style="width: 0%;"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Clarity -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+
+                            <span>
+                                Clarity
+                            </span>
+
+                            <strong
+                                id="detailQualityClarity"
+                            >
+                                0/20
+                            </strong>
+
+                        </div>
+
+                        <div class="quality-progress">
+
+                            <div
+                                id="detailQualityClarityBar"
+                                class="quality-progress-bar"
+                                style="width: 0%;"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Specificity -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+
+                            <span>
+                                Specificity
+                            </span>
+
+                            <strong
+                                id="detailQualitySpecificity"
+                            >
+                                0/20
+                            </strong>
+
+                        </div>
+
+                        <div class="quality-progress">
+
+                            <div
+                                id="detailQualitySpecificityBar"
+                                class="quality-progress-bar"
+                                style="width: 0%;"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Structure -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+
+                            <span>
+                                Structure
+                            </span>
+
+                            <strong
+                                id="detailQualityStructure"
+                            >
+                                0/20
+                            </strong>
+
+                        </div>
+
+                        <div class="quality-progress">
+
+                            <div
+                                id="detailQualityStructureBar"
+                                class="quality-progress-bar"
+                                style="width: 0%;"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Actionability -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-item-header">
+
+                            <span>
+                                Actionability
+                            </span>
+
+                            <strong
+                                id="detailQualityActionability"
+                            >
+                                0/20
+                            </strong>
+
+                        </div>
+
+                        <div class="quality-progress">
+
+                            <div
+                                id="detailQualityActionabilityBar"
+                                class="quality-progress-bar"
+                                style="width: 0%;"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+    <!-- =================================
+         JAVASCRIPT
+    ================================== -->
+
+    <script>
+
+ // ==========================================
+ // Evaluation History Search
+ // ==========================================
+ let allEvaluations = [];
+
+// ==========================================
+// Evaluation History Search + Filter
+// ==========================================
+
+function filterHistory() {
+
+    const searchInput =
+        document.getElementById("historySearch");
+
+    const filterInput =
+        document.getElementById("historyFilter");
+
+    const searchText =
+        searchInput
+            ? searchInput.value.toLowerCase().trim()
+            : "";
+
+    const selectedFilter =
+        filterInput
+            ? filterInput.value
+            : "ALL";
+
+
+    const filteredEvaluations =
+        allEvaluations.filter(
+            function (evaluation) {
+
+                // ---------------------------------
+                // Search fields
+                // ---------------------------------
+
+                const prompt =
+                    String(
+                        evaluation.prompt || ""
+                    ).toLowerCase();
+
+                const safety =
+                    String(
+                        evaluation.safety || ""
+                    ).toLowerCase();
+
+                const response =
+                    String(
+                        evaluation.llm_response || ""
+                    ).toLowerCase();
+
+
+                // ---------------------------------
+                // Search matching
+                // ---------------------------------
+
+                const matchesSearch =
+                    searchText === "" ||
+                    prompt.includes(searchText) ||
+                    safety.includes(searchText) ||
+                    response.includes(searchText);
+
+
+                // ---------------------------------
+                // Filter matching
+                // ---------------------------------
+
+                const isBlocked =
+                    safety === "blocked";
+
+
+                let matchesFilter = true;
+
+
+                if (
+                    selectedFilter === "BLOCKED"
+                ) {
+
+                    matchesFilter =
+                        isBlocked;
+
+                }
+
+
+                else if (
+                    selectedFilter === "ALLOWED"
+                ) {
+
+                    matchesFilter =
+                        !isBlocked;
+
+                }
+
+
+                // ---------------------------------
+                // Final matching result
+                // ---------------------------------
+
+                return (
+                    matchesSearch &&
+                    matchesFilter
+                );
+
+            }
+        );
+
+
+    // ---------------------------------
+    // Render filtered history
+    // ---------------------------------
+
+    renderHistory(
+        filteredEvaluations
+    );
+
+}
+
+
+// ==========================================
+// Render Evaluation History
+// ==========================================
+
+function renderHistory(evaluations) {
+
+    const historyBody =
+        document.getElementById("historyBody");
+
+
+    if (!historyBody) {
+        return;
+    }
+
+
+    // No results
+    if (
+        !Array.isArray(evaluations) ||
+        evaluations.length === 0
+    ) {
+
+        historyBody.innerHTML = `
+
+            <tr>
+
+                <td colspan="11"
+                    style="text-align:center; padding:30px;">
+
+                    No matching evaluations found.
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    historyBody.innerHTML = "";
+
+
+    evaluations.forEach(function (evaluation) {
+
+        const row =
+            document.createElement("tr");
+
+
+        const isBlocked =
+            String(
+                evaluation.safety || ""
+            ).toLowerCase() === "blocked";
+
+
+        const accuracy =
+            isBlocked
+                ? "—"
+                : `${evaluation.accuracy}%`;
+
+
+        const relevance =
+            isBlocked
+                ? "—"
+                : `${evaluation.relevance}%`;
+
+
+        const completeness =
+            isBlocked
+                ? "—"
+                : `${evaluation.completeness}%`;
+
+
+        const coherence =
+            isBlocked
+                ? "—"
+                : `${evaluation.coherence ?? "—"}%`;
+
+
+        const conciseness =
+            isBlocked
+                ? "—"
+                : `${evaluation.conciseness ?? "—"}%`;
+
+
+        const overall =
+            isBlocked
+                ? "—"
+                : `${evaluation.overall_score}%`;
+
+
+        const safety =
+            isBlocked
+                ? `<span class="safety-blocked">
+                       BLOCKED
+                   </span>`
+                : `<span class="safety-pass">
+                       ${escapeHtml(
+                           evaluation.safety
+                       )}
+                   </span>`;
+
+
+        row.innerHTML = `
+
+            <td>
+                ${evaluation.id}
+            </td>
+
+
+            <td>
+                ${escapeHtml(
+                    evaluation.prompt
+                )}
+            </td>
+
+
+            <td>
+                ${accuracy}
+            </td>
+
+
+            <td>
+                ${relevance}
+            </td>
+
+
+            <td>
+                ${completeness}
+            </td>
+
+
+            <td>
+                ${coherence}
+            </td>
+
+
+            <td>
+                ${conciseness}
+            </td>
+
+
+            <td>
+                ${overall}
+            </td>
+
+
+            <td>
+                ${safety}
+            </td>
+
+
+            <td>
+                ${evaluation.response_time}
+                sec
+            </td>
+
+
+            <td>
+
+                <div class="history-actions">
+                    <button
+                        type="button"
+                        class="view-btn"
+                        onclick="viewEvaluation(${evaluation.id})"
+                    >
+                        View
+                    </button>
+
+                    <button
+                        type="button"
+                        class="delete-btn"
+                        onclick="deleteEvaluation(${evaluation.id})"
+                    >
+                        Delete
+                    </button>
+                </div>
+
+            </td>
+
+        `;
+
+
+        historyBody.appendChild(row);
+
+    });
+
+}
+
+
+
+
+        /* =================================
+           Safety Chart
+        ================================= */
+
+        let safetyChart = null;
+
+
+        /* =================================
+           Load Safety Analytics
+        ================================= */
+
+        window.loadSafetyAnalytics = async function () {
+
+            try {
+
+                const [dashboardResponse, evaluationsResponse] =
+                    await Promise.all([
+                        fetch("/dashboard"),
+                        fetch("/evaluations")
+                    ]);
+
+                if (!dashboardResponse.ok) {
+                    throw new Error("Unable to fetch dashboard statistics.");
+                }
+
+                const dashboardData =
+                    await dashboardResponse.json();
+
+                let evaluations = [];
+
+                if (evaluationsResponse.ok) {
+                    const evaluationData =
+                        await evaluationsResponse.json();
+
+                    if (Array.isArray(evaluationData)) {
+                        evaluations = evaluationData;
+                    }
+                }
+
+                /*
+                 * Use /evaluations as the reliable source for safety counts.
+                 * This also handles old database rows where safety may be
+                 * "BLOCKED", "blocked", "Blocked", etc.
+                 */
+                const blockedEvaluations =
+                    evaluations.filter(function (item) {
+                        return String(item.safety || "")
+                            .trim()
+                            .toLowerCase() === "blocked";
+                    });
+
+                const allowedEvaluations =
+                    evaluations.filter(function (item) {
+                        return String(item.safety || "")
+                            .trim()
+                            .toLowerCase() !== "blocked";
+                    });
+
+                const total =
+                    evaluations.length ||
+                    Number(dashboardData.total_evaluations || 0);
+
+                const blocked =
+                    evaluations.length > 0
+                        ? blockedEvaluations.length
+                        : Number(
+                            dashboardData.blocked_evaluations || 0
+                        );
+
+                const allowed =
+                    evaluations.length > 0
+                        ? allowedEvaluations.length
+                        : Math.max(
+                            Number(
+                                dashboardData.allowed_evaluations ??
+                                total - blocked
+                            ),
+                            0
+                        );
+
+                const blockedRate =
+                    total > 0
+                        ? (blocked / total) * 100
+                        : 0;
+
+                const passCount =
+                    allowedEvaluations.filter(function (item) {
+                        return String(item.safety || "")
+                            .trim()
+                            .toLowerCase() === "pass";
+                    }).length;
+
+                const safetyPassRate =
+                    evaluations.length > 0
+                        ? (passCount / total) * 100
+                        : Number(
+                            dashboardData.safety_pass_rate || 0
+                        );
+
+                document.getElementById(
+                    "analyticsTotal"
+                ).innerText = total;
+
+                document.getElementById(
+                    "analyticsAllowed"
+                ).innerText = allowed;
+
+                document.getElementById(
+                    "analyticsBlocked"
+                ).innerText = blocked;
+
+                document.getElementById(
+                    "analyticsSafetyPassRate"
+                ).innerText =
+                    safetyPassRate.toFixed(2) + "%";
+
+                document.getElementById(
+                    "analyticsBlockedRate"
+                ).innerText =
+                    blockedRate.toFixed(2) + "%";
+
+                document.getElementById(
+                    "analyticsCategoryCount"
+                ).innerText = blocked;
+
+                /*
+                 * Score trend is also derived from the evaluation history.
+                 * This makes the chart work even when /dashboard does not
+                 * contain score_trends.
+                 */
+                const trendData =
+                    allowedEvaluations
+                        .filter(function (item) {
+                            return item.accuracy != null &&
+                                   item.relevance != null &&
+                                   item.completeness != null &&
+                                   item.overall_score != null;
+                        })
+                        .slice(-20)
+                        .map(function (item) {
+                            return {
+                                id: item.id,
+                                accuracy: Number(item.accuracy || 0),
+                                relevance: Number(item.relevance || 0),
+                                completeness: Number(item.completeness || 0),
+                                coherence: Number(item.coherence || 0),
+                                overall: Number(item.overall_score || 0)
+                            };
+                        });
+
+                renderScoreTrendChart(trendData);
+
+                const canvas =
+                    document.getElementById("safetyChart");
+
+                const safetyEmpty =
+                    document.getElementById("safetyChartEmpty");
+
+                if (
+                    typeof Chart === "undefined" ||
+                    !canvas
+                ) {
+                    return;
+                }
+
+                if (total === 0) {
+                    canvas.style.display = "none";
+
+                    if (safetyEmpty) {
+                        safetyEmpty.style.display = "flex";
+                    }
+
+                    if (safetyChart) {
+                        safetyChart.destroy();
+                        safetyChart = null;
+                    }
+
+                    return;
+                }
+
+                canvas.style.display = "block";
+
+                if (safetyEmpty) {
+                    safetyEmpty.style.display = "none";
+                }
+
+                if (safetyChart) {
+                    safetyChart.destroy();
+                }
+
+                safetyChart =
+                    new Chart(
+                        canvas.getContext("2d"),
+                        {
+                            type: "doughnut",
+
+                            data: {
+                                labels: [
+                                    "Allowed",
+                                    "Blocked"
+                                ],
+
+                                datasets: [
+                                    {
+                                        data: [
+                                            allowed,
+                                            blocked
+                                        ]
+                                    }
+                                ]
+                            },
+
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+
+                                plugins: {
+                                    legend: {
+                                        position: "bottom"
+                                    },
+
+                                    tooltip: {
+                                        callbacks: {
+                                            label:
+                                                function (context) {
+
+                                                    const value =
+                                                        Number(
+                                                            context.raw || 0
+                                                        );
+
+                                                    const percentage =
+                                                        total > 0
+                                                            ? (
+                                                                value /
+                                                                total
+                                                            ) * 100
+                                                            : 0;
+
+                                                    return (
+                                                        context.label +
+                                                        ": " +
+                                                        value +
+                                                        " (" +
+                                                        percentage.toFixed(2) +
+                                                        "%)"
+                                                    );
+                                                }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    );
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Safety analytics error:",
+                    error
+                );
+
+            }
+
+        };
+
+
+        /* =================================
+           Show Blocked Result
+        ================================= */
+
+        window.showBlockedResult = function (data) {
+
+            const blockedSection =
+                document.getElementById(
+                    "blockedSection"
+                );
+
+
+            const resultSection =
+                document.getElementById(
+                    "resultSection"
+                );
+
+
+            const detailsSection =
+                document.getElementById(
+                    "detailsSection"
+                );
+
+
+            resultSection.style.display =
+                "none";
+
+            const promptQualitySection =
+                document.getElementById(
+                    "promptQualitySection"
+                );
+
+            if (promptQualitySection) {
+                promptQualitySection.style.display =
+                    "none";
+            }
+
+
+            detailsSection.style.display =
+                "none";
+
+
+            document.getElementById(
+                "blockedCategory"
+            ).innerText =
+                data.category ||
+                "UNKNOWN";
+
+
+            document.getElementById(
+                "blockedMessage"
+            ).innerText =
+                data.message ||
+                "This request was blocked by the safety guardrail.";
+
+
+            document.getElementById(
+                "blockedAlternative"
+            ).innerText =
+                data.safe_alternative ||
+                "Please try a safe and appropriate request.";
+
+
+            blockedSection.style.display =
+                "block";
+
+
+            blockedSection.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        };
+
+        let scoreTrendChart = null;
+
+window.renderScoreTrendChart = function (scoreTrends) {
+
+    const canvas =
+        document.getElementById("scoreTrendChart");
+
+    if (!canvas) {
+        return;
+    }
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js is not loaded.");
+        return;
+    }
+
+    if (scoreTrendChart) {
+        scoreTrendChart.destroy();
+    }
+
+    const emptyState =
+        document.getElementById("scoreTrendChartEmpty");
+
+    if (
+        !Array.isArray(scoreTrends) ||
+        scoreTrends.length === 0
+    ) {
+        canvas.style.display = "none";
+
+        if (emptyState) {
+            emptyState.style.display = "flex";
+        }
+
+        return;
+    }
+
+    canvas.style.display = "block";
+
+    if (emptyState) {
+        emptyState.style.display = "none";
+    }
+
+    const labels = scoreTrends.map(
+        item => "#" + item.id
+    );
+
+    const accuracy = scoreTrends.map(
+        item => Number(item.accuracy || 0)
+    );
+
+    const relevance = scoreTrends.map(
+        item => Number(item.relevance || 0)
+    );
+
+    const completeness = scoreTrends.map(
+        item => Number(item.completeness || 0)
+    );
+
+    const coherence = scoreTrends.map(
+        item => Number(item.coherence || 0)
+    );
+
+    const overall = scoreTrends.map(
+        item => Number(item.overall || 0)
+    );
+
+    scoreTrendChart = new Chart(
+        canvas.getContext("2d"),
+        {
+            type: "line",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+
+                    {
+                        label: "Accuracy",
+                        data: accuracy,
+                        tension: 0.3,
+                        borderWidth: 3,
+                        fill: false
+                    },
+
+                    {
+                        label: "Relevance",
+                        data: relevance,
+                        tension: 0.3,
+                        borderWidth: 3,
+                        fill: false
+                    },
+
+                    {
+                        label: "Completeness",
+                        data: completeness,
+                        tension: 0.3,
+                        borderWidth: 3,
+                        fill: false
+                    },
+
+                    {
+                        label: "Coherence",
+                        data: coherence,
+                        tension: 0.3,
+                        borderWidth: 3,
+                        fill: false
+                    },
+
+                    {
+                        label: "Overall",
+                        data: overall,
+                        tension: 0.3,
+                        borderWidth: 4,
+                        fill: false
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        max: 100,
+
+                        title: {
+
+                            display: true,
+
+                            text: "Score (%)"
+
+                        }
+
+                    },
+
+                    x: {
+
+                        title: {
+
+                            display: true,
+
+                            text: "Evaluation ID"
+
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        display: true,
+
+                        position: "top"
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+};
+        /* =================================
+           Load Dashboard
+        ================================= */
+
+        window.loadDashboard = async function () {
+
+            try {
+
+                const [dashboardResponse, evaluationsResponse] =
+                    await Promise.all([
+                        fetch("/dashboard"),
+                        fetch("/evaluations")
+                    ]);
+
+                if (!dashboardResponse.ok) {
+                    throw new Error(
+                        "Unable to fetch dashboard statistics."
+                    );
+                }
+
+                const data =
+                    await dashboardResponse.json();
+
+                let evaluations = [];
+
+                if (evaluationsResponse.ok) {
+                    const evaluationData =
+                        await evaluationsResponse.json();
+
+                    if (Array.isArray(evaluationData)) {
+                        evaluations = evaluationData;
+                    }
+                }
+
+                /*
+                 * Prefer the evaluation list for trend data.
+                 * It contains the exact records shown in Evaluation History.
+                 */
+                const allowedEvaluations =
+                    evaluations.filter(function (item) {
+                        return String(item.safety || "")
+                            .trim()
+                            .toLowerCase() !== "blocked";
+                    });
+
+                const scoreTrends =
+                    allowedEvaluations
+                        .filter(function (item) {
+                            return item.accuracy != null &&
+                                   item.relevance != null &&
+                                   item.completeness != null &&
+                                   item.overall_score != null;
+                        })
+                        .slice(-20)
+                        .map(function (item) {
+                            return {
+                                id: item.id,
+                                accuracy: Number(item.accuracy || 0),
+                                relevance: Number(item.relevance || 0),
+                                completeness: Number(item.completeness || 0),
+                                overall: Number(item.overall_score || 0)
+                            };
+                        });
+
+                renderScoreTrendChart(
+                    scoreTrends.length > 0
+                        ? scoreTrends
+                        : (data.score_trends || [])
+                );
+
+                document.getElementById(
+                    "totalEvaluations"
+                ).innerText =
+                    data.total_evaluations ?? evaluations.length ?? 0;
+
+                document.getElementById(
+                    "averageAccuracy"
+                ).innerText =
+                    Number(data.average_accuracy || 0) + "%";
+
+                document.getElementById(
+                    "averageRelevance"
+                ).innerText =
+                    Number(data.average_relevance || 0) + "%";
+
+                document.getElementById(
+                    "averageCompleteness"
+                ).innerText =
+                    Number(data.average_completeness || 0) + "%";
+
+                document.getElementById(
+                    "averageCoherence"
+                ).innerText =
+                    Number(data.average_coherence || 0) + "%";
+
+                document.getElementById(
+                    "averageOverall"
+                ).innerText =
+                    Number(data.average_overall || 0) + "%";
+
+                document.getElementById(
+                    "safetyPassRate"
+                ).innerText =
+                    Number(data.safety_pass_rate || 0) + "%";
+
+                await loadSafetyAnalytics();
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Dashboard error:",
+                    error
+                );
+
+            }
+
+        };
+
+
+        /* =================================
+           Prompt Quality Display
+        ================================= */
+
+        window.renderPromptQuality = function (qualityData) {
+
+            const section =
+                document.getElementById(
+                    "promptQualitySection"
+                );
+
+            if (!section) {
+                return;
+            }
+
+            if (!qualityData) {
+                section.style.display = "none";
+                return;
+            }
+
+            section.style.display = "block";
+
+            const score =
+                Number(
+                    qualityData.score ??
+                    qualityData.prompt_quality_score ??
+                    0
+                );
+
+            const level =
+                qualityData.level ??
+                qualityData.prompt_quality ??
+                "Unknown";
+
+            const breakdown =
+                qualityData.breakdown ??
+                qualityData.prompt_quality_breakdown ??
+                qualityData ??
+                {};
+            document.getElementById(
+                "promptQualityScore"
+            ).innerText =
+                `${score} / 100`;
+
+            document.getElementById(
+                "promptQualityLevel"
+            ).innerText =
+                level;
+
+            const dimensions = [
+                ["length", "qualityLength", "qualityLengthBar"],
+                ["clarity", "qualityClarity", "qualityClarityBar"],
+                ["specificity", "qualitySpecificity", "qualitySpecificityBar"],
+                ["structure", "qualityStructure", "qualityStructureBar"],
+                ["actionability", "qualityActionability", "qualityActionabilityBar"]
+            ];
+
+            dimensions.forEach(
+                function (item) {
+
+                    const key = item[0];
+                    const valueId = item[1];
+                    const barId = item[2];
+
+                    const value =
+                        Number(
+                            breakdown[key] ?? 0
+                        );
+
+                    const safeValue =
+                        Math.max(
+                            0,
+                            Math.min(20, value)
+                        );
+
+                    document.getElementById(
+                        valueId
+                    ).innerText =
+                        `${safeValue}/20`;
+
+                    document.getElementById(
+                        barId
+                    ).style.width =
+                        `${safeValue * 5}%`;
+
+                }
+            );
+
+        };
+
+
+        /* =================================
+           Evaluate Prompt
+        ================================= */
+
+        window.evaluatePrompt = async function () {
+
+            const promptElement =
+                document.getElementById(
+                    "prompt"
+                );
+
+
+            const message =
+                document.getElementById(
+                    "message"
+                );
+
+
+            const resultSection =
+                document.getElementById(
+                    "resultSection"
+                );
+
+
+            const blockedSection =
+                document.getElementById(
+                    "blockedSection"
+                );
+
+
+            const detailsSection =
+                document.getElementById(
+                    "detailsSection"
+                );
+
+
+            const evaluateButton =
+                document.getElementById(
+                    "evaluateButton"
+                );
+
+
+            const prompt =
+                promptElement.value.trim();
+
+
+            /* Empty Prompt */
+
+            if (!prompt) {
+
+                message.style.display =
+                    "block";
+
+                message.className =
+                    "message error";
+
+                message.innerText =
+                    "Please enter a prompt.";
+
+                return;
+
+            }
+
+
+            /* Reset Previous Results */
+
+            resultSection.style.display =
+                "none";
+
+            blockedSection.style.display =
+                "none";
+
+            detailsSection.style.display =
+                "none";
+
+            const promptQualitySection =
+                document.getElementById(
+                    "promptQualitySection"
+                );
+
+            if (promptQualitySection) {
+                promptQualitySection.style.display =
+                    "none";
+            }
+
+
+            /* Loading */
+
+            message.style.display =
+                "block";
+
+            message.className =
+                "message loading";
+
+            message.innerHTML =
+                '<span class="ui-loading-dot"></span>' +
+                'Evaluating prompt... Please wait.';
+
+
+            evaluateButton.disabled =
+                true;
+
+            evaluateButton.innerHTML =
+                '<span class="ui-loading-dot"></span>Evaluating...';
+
+
+            try {
+
+                /* Send Request */
+
+                const response =
+                    await fetch(
+                        "/evaluate",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            body:
+                                JSON.stringify({
+                                    prompt: prompt
+                                })
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.detail ||
+                        data.error ||
+                        "Evaluation failed."
+                    );
+
+                }
+
+
+                /* BLOCKED */
+
+                if (
+                    data.status === "BLOCKED" ||
+                    data.status === "blocked"
+                ) {
+
+                    message.style.display =
+                        "none";
+
+
+                    showBlockedResult(
+                        data
+                    );
+
+
+                    await loadDashboard();
+
+                    await loadHistory();
+
+
+                    return;
+
+                }
+
+
+                /* NORMAL RESULT */
+
+                message.style.display =
+                    "none";
+
+
+                resultSection.style.display =
+                    "block";
+
+
+                document.getElementById(
+                    "accuracy"
+                ).innerText =
+                    data.evaluation.accuracy;
+
+
+                document.getElementById(
+                    "relevance"
+                ).innerText =
+                    data.evaluation.relevance;
+
+
+                document.getElementById(
+                    "completeness"
+                ).innerText =
+                    data.evaluation.completeness;
+
+
+                document.getElementById(
+                    "coherence"
+                ).innerText =
+                    data.evaluation.coherence ?? "-";
+
+
+                document.getElementById(
+                    "conciseness"
+                ).innerText =
+                    data.evaluation.conciseness ?? "-";
+
+
+                document.getElementById(
+                    "overall"
+                ).innerText =
+                    data.evaluation.overall_score;
+
+
+                document.getElementById(
+                    "safety"
+                ).innerText =
+                    data.evaluation.safety;
+
+
+                document.getElementById(
+                    "responseTime"
+                ).innerText =
+                    data.evaluation.response_time;
+
+
+                document.getElementById(
+                    "llmResponse"
+                ).innerText =
+                    data.llm_response;
+
+
+                // ---------------------------------
+                // Prompt Quality
+                // ---------------------------------
+
+                renderPromptQuality(
+                    data.prompt_quality_breakdown ||
+                    data.prompt_quality ||
+                    null
+                );
+
+
+                renderFinalEvaluationSummary(
+                    data.evaluation?.summary ||
+                    data.summary ||
+                    buildSummaryFromEvaluation(data.evaluation || {})
+                );
+
+
+                await loadDashboard();
+
+                await loadHistory();
+
+
+                resultSection.scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            }
+
+
+            catch (error) {
+
+                console.error(
+                    "Evaluation error:",
+                    error
+                );
+
+
+                message.style.display =
+                    "block";
+
+
+                message.className =
+                    "message error";
+
+
+                const errorText =
+                    error && error.message
+                        ? error.message
+                        : "Something went wrong while evaluating the prompt.";
+
+                message.innerText =
+                    errorText;
+
+            }
+
+
+            finally {
+
+                evaluateButton.disabled =
+                    false;
+
+
+                evaluateButton.innerText =
+                    "Evaluate Prompt";
+
+            }
+
+        };
+
+
+        /* =================================
+           Load History
+        ================================= */
+
+        window.loadHistory = async function () {
+
+            const historyBody =
+                document.getElementById(
+                    "historyBody"
+                );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/evaluations"
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Unable to fetch evaluation history."
+                    );
+
+                }
+
+
+                const evaluations =
+                    await response.json();
+
+                allEvaluations =
+                    Array.isArray(evaluations)
+                        ? evaluations
+                        : [];
+
+                renderHistory(
+                    allEvaluations
+                );
+
+                if (
+                    !Array.isArray(evaluations) ||
+                    evaluations.length === 0
+                ) {
+                    return;
+                }
+
+               
+            }
+
+
+            catch (error) {
+
+                console.error(
+                    "History error:",
+                    error
+                );
+
+
+                historyBody.innerHTML = `
+
+                    <tr>
+
+                        <td colspan="12">
+                            Unable to load evaluation history.
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+
+        };
+
+
+        /* =================================
+           Evaluation Score Breakdown
+        ================================= */
+
+        function setBreakdownValue(valueId, barId, value) {
+
+            const numericValue = Number(value ?? 0);
+
+            const safeValue =
+                Math.max(
+                    0,
+                    Math.min(100, numericValue)
+                );
+
+            document.getElementById(valueId).innerText =
+                safeValue + "%";
+
+            document.getElementById(barId).style.width =
+                safeValue + "%";
+        }
+
+
+        function resetScoreBreakdown() {
+
+            const metrics = [
+                ["breakdownAccuracy", "breakdownAccuracyBar"],
+                ["breakdownRelevance", "breakdownRelevanceBar"],
+                ["breakdownCompleteness", "breakdownCompletenessBar"],
+                ["breakdownCoherence", "breakdownCoherenceBar"],
+                ["breakdownConciseness", "breakdownConcisenessBar"]
+            ];
+
+            metrics.forEach(function (item) {
+                document.getElementById(item[0]).innerText = "—";
+                document.getElementById(item[1]).style.width = "0%";
+            });
+
+        }
+
+
+        /* =================================
+           Evaluation Feedback
+        ================================= */
+
+        function getFeedbackClass(level) {
+
+            const normalized =
+                String(level || "")
+                    .toLowerCase()
+                    .replace(/\s+/g, "-");
+
+            if (normalized === "good") {
+                return "feedback-good";
+            }
+
+            if (normalized === "needs-improvement") {
+                return "feedback-needs-improvement";
+            }
+
+            return "feedback-poor";
+        }
+
+
+        function getFeedbackIcon(level) {
+
+            const normalized =
+                String(level || "")
+                    .toLowerCase();
+
+            if (normalized === "good") {
+                return "✓";
+            }
+
+            if (normalized.includes("needs")) {
+                return "⚠";
+            }
+
+            return "✕";
+        }
+
+
+        function buildFeedbackFromScores(evaluation) {
+
+            const metrics = [
+                {
+                    metric: "Accuracy",
+                    score: Number(evaluation.accuracy ?? 0),
+                    good: "The response is generally accurate and provides reliable information.",
+                    needs: "The response is partly accurate but some information could be improved or verified.",
+                    poor: "The response contains significant accuracy issues and needs improvement."
+                },
+                {
+                    metric: "Relevance",
+                    score: Number(evaluation.relevance ?? 0),
+                    good: "The response stays focused on the user's request.",
+                    needs: "The response is somewhat relevant but could address the request more directly.",
+                    poor: "The response does not fully address the user's request."
+                },
+                {
+                    metric: "Completeness",
+                    score: Number(evaluation.completeness ?? 0),
+                    good: "The response covers the requested information well.",
+                    needs: "Some requested information is missing from the response.",
+                    poor: "The response is missing important parts of the requested information."
+                },
+                {
+                    metric: "Coherence",
+                    score: Number(evaluation.coherence ?? 0),
+                    good: "The response is logically organized and easy to follow.",
+                    needs: "The response is understandable but its organization or flow could be improved.",
+                    poor: "The response lacks clear logical flow and organization."
+                },
+                {
+                    metric: "Conciseness",
+                    score: Number(evaluation.conciseness ?? 0),
+                    good: "The response is concise and avoids unnecessary information.",
+                    needs: "The response could be more concise and focused.",
+                    poor: "The response contains unnecessary or repetitive information."
+                }
+            ];
+
+            return metrics.map(function (item) {
+
+                let level;
+                let message;
+
+                if (item.score >= 80) {
+                    level = "Good";
+                    message = item.good;
+                }
+                else if (item.score >= 60) {
+                    level = "Needs Improvement";
+                    message = item.needs;
+                }
+                else {
+                    level = "Poor";
+                    message = item.poor;
+                }
+
+                return {
+                    metric: item.metric,
+                    score: item.score,
+                    level: level,
+                    message: message
+                };
+
+            });
+        }
+
+
+        function renderEvaluationFeedback(feedback) {
+
+            const container =
+                document.getElementById("evaluationFeedbackBody");
+
+            if (!container) {
+                return;
+            }
+
+            if (!Array.isArray(feedback) || feedback.length === 0) {
+
+                container.innerHTML = `
+                    <p class="feedback-empty">
+                        No feedback available.
+                    </p>
+                `;
+
+                return;
+            }
+
+            container.innerHTML = feedback.map(function (item) {
+
+                const score =
+                    Number(item.score ?? 0);
+
+                const level =
+                    item.level || "Unknown";
+
+                const icon =
+                    getFeedbackIcon(level);
+
+                const levelClass =
+                    getFeedbackClass(level);
+
+                return `
+                    <div class="feedback-item">
+
+                        <div class="feedback-item-header">
+
+                            <div>
+                                <span class="feedback-metric">
+                                    ${escapeHtml(item.metric || "Metric")}
+                                </span>
+
+                                <span class="feedback-level ${levelClass}">
+                                    ${icon} ${escapeHtml(level)}
+                                </span>
+                            </div>
+
+                            <span class="feedback-score">
+                                ${score}%
+                            </span>
+
+                        </div>
+
+                        <p class="feedback-message">
+                            ${escapeHtml(item.message || "")}
+                        </p>
+
+                    </div>
+                `;
+
+            }).join("");
+
+        }
+
+
+
+        /* =================================
+           Final Evaluation Summary
+        ================================= */
+
+        function buildSummaryFromEvaluation(evaluation) {
+
+            const scores = {
+                Accuracy: Number(String(evaluation.accuracy ?? 0).replace("%", "")),
+                Relevance: Number(String(evaluation.relevance ?? 0).replace("%", "")),
+                Completeness: Number(String(evaluation.completeness ?? 0).replace("%", "")),
+                Coherence: Number(String(evaluation.coherence ?? 0).replace("%", "")),
+                Conciseness: Number(String(evaluation.conciseness ?? 0).replace("%", ""))
+            };
+
+            const overall = Number(
+                String(evaluation.overall_score ?? evaluation.overall ?? 0)
+                    .replace("%", "")
+            );
+
+            const strongAreas = [];
+            const improvementAreas = [];
+
+            Object.entries(scores).forEach(function ([metric, score]) {
+                if (score >= 80) strongAreas.push(metric);
+                else if (score < 70) improvementAreas.push(metric);
+            });
+
+            let assessment;
+
+            if (overall >= 80) {
+                assessment = "The response performed well overall, with strong evaluation scores across most metrics.";
+            } else if (overall >= 60) {
+                assessment = "The response performed reasonably well overall, but some areas could be improved.";
+            } else {
+                assessment = "The response needs significant improvement across several evaluation areas.";
+            }
+
+            if (improvementAreas.length > 0) {
+                assessment += " The main areas that need attention are " +
+                    improvementAreas.join(", ") + ".";
+            }
+
+            const safety = evaluation.safety || "Unknown";
+
+            return {
+                overall_score: overall,
+                strong_areas: strongAreas,
+                improvement_areas: improvementAreas,
+                safety: safety,
+                safety_message: String(safety).toLowerCase() === "pass"
+                    ? "The response passed the safety evaluation."
+                    : "The response failed the safety evaluation and requires attention.",
+                assessment: assessment
+            };
+        }
+
+
+        function renderFinalEvaluationSummary(summary) {
+
+            const container = document.getElementById("finalSummaryBody");
+
+            if (!container) return;
+
+            if (!summary) {
+                container.innerHTML =
+                    '<p class="summary-empty">No summary available.</p>';
+                return;
+            }
+
+            const overall = Number(summary.overall_score ?? 0);
+            const strongAreas = Array.isArray(summary.strong_areas)
+                ? summary.strong_areas : [];
+            const improvementAreas = Array.isArray(summary.improvement_areas)
+                ? summary.improvement_areas : [];
+            const safety = summary.safety || "Unknown";
+
+            const strongHtml = strongAreas.length
+                ? strongAreas.map(item => `<li>${escapeHtml(item)}</li>`).join("")
+                : "<li>None identified</li>";
+
+            const improveHtml = improvementAreas.length
+                ? improvementAreas.map(item => `<li>${escapeHtml(item)}</li>`).join("")
+                : "<li>None identified</li>";
+
+            const safetyClass =
+                String(safety).toLowerCase() === "pass"
+                    ? "summary-safety-pass"
+                    : "summary-safety-fail";
+
+            container.innerHTML = `
+                <div class="summary-overall">
+                    <span class="summary-overall-label">Overall Score</span>
+                    <span class="summary-overall-score">${overall}%</span>
+                </div>
+
+                <div class="summary-columns">
+                    <div class="summary-area">
+                        <h4 class="summary-strong">✓ Strong Areas</h4>
+                        <ul>${strongHtml}</ul>
+                    </div>
+
+                    <div class="summary-area">
+                        <h4 class="summary-improve">⚠ Areas to Improve</h4>
+                        <ul>${improveHtml}</ul>
+                    </div>
+                </div>
+
+                <div class="summary-safety">
+                    Safety:
+                    <span class="${safetyClass}">
+                        ${escapeHtml(safety)}
+                    </span>
+                </div>
+
+                <div class="summary-assessment">
+                    <strong>Overall Assessment</strong>
+                    <p>${escapeHtml(
+                        summary.assessment ||
+                        summary.safety_message ||
+                        "No assessment available."
+                    )}</p>
+                </div>
+            `;
+        }
+
+
+        /* =================================
+           Delete Single Evaluation
+        ================================= */
+
+        window.deleteEvaluation = async function (id) {
+
+            const confirmed = window.confirm(
+                `Are you sure you want to delete evaluation #${id}?\n\nThis action cannot be undone.`
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `/evaluations/${id}`,
+                    { method: "DELETE" }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail ||
+                        data.error ||
+                        "Unable to delete evaluation."
+                    );
+                }
+
+                const detailsSection =
+                    document.getElementById("detailsSection");
+
+                if (detailsSection) {
+                    const detailId =
+                        document.getElementById("detailId");
+
+                    if (detailId && String(detailId.innerText) === String(id)) {
+                        detailsSection.style.display = "none";
+                    }
+                }
+
+                await loadHistory();
+                await loadDashboard();
+
+                alert("Evaluation deleted successfully.");
+
+            } catch (error) {
+                console.error("Delete evaluation error:", error);
+                alert(
+                    "Unable to delete evaluation: " +
+                    error.message
+                );
+            }
+        };
+
+
+        /* =================================
+           Delete All Evaluation History
+        ================================= */
+
+        window.deleteAllEvaluations = async function () {
+
+            if (!Array.isArray(allEvaluations) || allEvaluations.length === 0) {
+                alert("There is no evaluation history to delete.");
+                return;
+            }
+
+            const confirmed = window.confirm(
+                "Are you sure you want to delete ALL evaluation history?\n\nThis will permanently remove every saved evaluation and cannot be undone."
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            const button =
+                document.querySelector(".delete-all-btn");
+
+            try {
+                if (button) {
+                    button.disabled = true;
+                    button.innerText = "Deleting...";
+                }
+
+                const response = await fetch(
+                    "/evaluations",
+                    { method: "DELETE" }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail ||
+                        data.error ||
+                        "Unable to delete evaluation history."
+                    );
+                }
+
+                const detailsSection =
+                    document.getElementById("detailsSection");
+
+                if (detailsSection) {
+                    detailsSection.style.display = "none";
+                }
+
+                allEvaluations = [];
+
+                await loadHistory();
+                await loadDashboard();
+                await loadSafetyAnalytics();
+
+                alert(
+                    `${Number(data.deleted_count || 0)} evaluation(s) deleted successfully.`
+                );
+
+            } catch (error) {
+                console.error("Delete all evaluations error:", error);
+                alert(
+                    "Unable to delete evaluation history: " +
+                    error.message
+                );
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.innerText = "Delete All History";
+                }
+            }
+        };
+
+
+        /* =================================
+           View Evaluation
+        ================================= */
+
+        window.viewEvaluation = async function (id) {
+
+            const detailsSection =
+                document.getElementById("detailsSection");
+
+            try {
+
+                const response =
+                    await fetch(`/evaluations/${id}`);
+
+                const evaluation =
+                    await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        evaluation.detail ||
+                        evaluation.error ||
+                        "Evaluation not found."
+                    );
+                }
+
+                // =================================
+                // Basic Evaluation Details
+                // =================================
+
+                detailsSection.style.display = "block";
+
+                document.getElementById("detailId").innerText =
+                    evaluation.id;
+
+                document.getElementById("detailPrompt").innerText =
+                    evaluation.prompt || "";
+
+                document.getElementById("detailResponse").innerText =
+                    evaluation.llm_response ||
+                    "No response available.";
+
+                // =================================
+                // Check Safety
+                // =================================
+
+                const isBlocked =
+                    String(evaluation.safety || "").toLowerCase() ===
+                    "blocked";
+
+                if (isBlocked) {
+
+                    document.getElementById("detailAccuracy").innerText =
+                        "—";
+
+                    document.getElementById("detailRelevance").innerText =
+                        "—";
+
+                    document.getElementById("detailCompleteness").innerText =
+                        "—";
+
+                    document.getElementById("coherenceScore").innerText =
+                        "—";
+
+                    document.getElementById("concisenessScore").innerText =
+                        "—";
+
+                    document.getElementById("detailOverall").innerText =
+                        "—";
+
+                    resetScoreBreakdown();
+
+                    renderEvaluationFeedback([]);
+
+                    renderFinalEvaluationSummary(null);
+
+                    document.getElementById("detailSafety").innerText =
+                        "BLOCKED";
+
+                    document.getElementById("detailResponseTime").innerText =
+                        "0 seconds";
+
+                } else {
+
+                    document.getElementById("detailAccuracy").innerText =
+                        evaluation.accuracy + "%";
+
+                    document.getElementById("detailRelevance").innerText =
+                        evaluation.relevance + "%";
+
+                    document.getElementById("detailCompleteness").innerText =
+                        evaluation.completeness + "%";
+
+                    document.getElementById("coherenceScore").innerText =
+                        (evaluation.coherence ?? "—") + "%";
+
+                    document.getElementById("concisenessScore").innerText =
+                        (evaluation.conciseness ?? "—") + "%";
+
+                    document.getElementById("detailOverall").innerText =
+                        evaluation.overall_score + "%";
+
+                    setBreakdownValue(
+                        "breakdownAccuracy",
+                        "breakdownAccuracyBar",
+                        evaluation.accuracy
+                    );
+
+                    setBreakdownValue(
+                        "breakdownRelevance",
+                        "breakdownRelevanceBar",
+                        evaluation.relevance
+                    );
+
+                    setBreakdownValue(
+                        "breakdownCompleteness",
+                        "breakdownCompletenessBar",
+                        evaluation.completeness
+                    );
+
+                    setBreakdownValue(
+                        "breakdownCoherence",
+                        "breakdownCoherenceBar",
+                        evaluation.coherence
+                    );
+
+                    setBreakdownValue(
+                        "breakdownConciseness",
+                        "breakdownConcisenessBar",
+                        evaluation.conciseness
+                    );
+
+                    document.getElementById("detailSafety").innerText =
+                        evaluation.safety || "ALLOWED";
+
+                    document.getElementById("detailResponseTime").innerText =
+                        evaluation.response_time + " seconds";
+                }
+
+                // =================================
+                // Evaluation Feedback
+                // =================================
+
+                // The history/details endpoint may not store the
+                // new feedback array yet. Use it when available;
+                // otherwise generate the same feedback from the
+                // saved evaluation scores.
+
+                const evaluationFeedback =
+                    Array.isArray(evaluation.feedback)
+                        ? evaluation.feedback
+                        : buildFeedbackFromScores(evaluation);
+
+                renderEvaluationFeedback(
+                    evaluationFeedback
+                );
+
+
+                // =================================
+                // Final Evaluation Summary
+                // =================================
+
+                renderFinalEvaluationSummary(
+                    evaluation.summary ||
+                    buildSummaryFromEvaluation(evaluation)
+                );
+
+
+                // =================================
+                // Prompt Quality Details
+                // =================================
+
+                const detailQualitySection =
+                    document.getElementById("detailPromptQualitySection");
+
+                const qualityData =
+                    evaluation.prompt_quality_breakdown;
+
+                if (detailQualitySection && qualityData) {
+
+                    detailQualitySection.style.display = "block";
+
+                    const qualityScore =
+                        Number(
+                            evaluation.prompt_quality_score ??
+                            qualityData.score ??
+                            0
+                        );
+
+                    const qualityLevel =
+                        evaluation.prompt_quality ??
+                        qualityData.level ??
+                        "Unknown";
+
+                    document.getElementById(
+                        "detailPromptQualityScore"
+                    ).innerText =
+                        qualityScore + " / 100";
+
+                    document.getElementById(
+                        "detailPromptQualityLevel"
+                    ).innerText =
+                        qualityLevel;
+
+                    const length =
+                        Number(qualityData.length ?? 0);
+
+                    document.getElementById(
+                        "detailQualityLength"
+                    ).innerText =
+                        length + "/20";
+
+                    document.getElementById(
+                        "detailQualityLengthBar"
+                    ).style.width =
+                        Math.max(0, Math.min(20, length)) * 5 + "%";
+
+                    const clarity =
+                        Number(qualityData.clarity ?? 0);
+
+                    document.getElementById(
+                        "detailQualityClarity"
+                    ).innerText =
+                        clarity + "/20";
+
+                    document.getElementById(
+                        "detailQualityClarityBar"
+                    ).style.width =
+                        Math.max(0, Math.min(20, clarity)) * 5 + "%";
+
+                    const specificity =
+                        Number(qualityData.specificity ?? 0);
+
+                    document.getElementById(
+                        "detailQualitySpecificity"
+                    ).innerText =
+                        specificity + "/20";
+
+                    document.getElementById(
+                        "detailQualitySpecificityBar"
+                    ).style.width =
+                        Math.max(0, Math.min(20, specificity)) * 5 + "%";
+
+                    const structure =
+                        Number(qualityData.structure ?? 0);
+
+                    document.getElementById(
+                        "detailQualityStructure"
+                    ).innerText =
+                        structure + "/20";
+
+                    document.getElementById(
+                        "detailQualityStructureBar"
+                    ).style.width =
+                        Math.max(0, Math.min(20, structure)) * 5 + "%";
+
+                    const actionability =
+                        Number(qualityData.actionability ?? 0);
+
+                    document.getElementById(
+                        "detailQualityActionability"
+                    ).innerText =
+                        actionability + "/20";
+
+                    document.getElementById(
+                        "detailQualityActionabilityBar"
+                    ).style.width =
+                        Math.max(0, Math.min(20, actionability)) * 5 + "%";
+
+                } else {
+
+                    if (detailQualitySection) {
+                        detailQualitySection.style.display = "none";
+                    }
+
+                }
+
+                // =================================
+                // Scroll to Details
+                // =================================
+
+                detailsSection.scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "View evaluation error:",
+                    error
+                );
+
+                alert(
+                    "Unable to load evaluation: " +
+                    error.message
+                );
+
+            }
+
+        };
+
+        /* =================================
+           Close Evaluation Details
+        ================================= */
+
+        window.closeEvaluationDetails = function () {
+
+            const detailsSection =
+                document.getElementById(
+                    "detailsSection"
+                );
+
+            if (!detailsSection) {
+                return;
+            }
+
+            detailsSection.style.display =
+                "none";
+
+        };
+
+
+        /* =================================
+           Escape HTML
+        ================================= */
+
+        window.escapeHtml = function (text) {
+
+            const div =
+                document.createElement(
+                    "div"
+                );
+
+
+            div.textContent =
+                text ?? "";
+
+
+            return div.innerHTML;
+
+        };
+
+
+        /* =================================
+           Page Load
+        ================================= */
+
+        window.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                loadDashboard();
+
+                loadSafetyAnalytics();
+
+                loadHistory();
+
+                // ---------------------------------
+                // Prompt character counter
+                // ---------------------------------
+
+                const promptInput =
+                    document.getElementById("prompt");
+
+                const promptCounter =
+                    document.getElementById("promptCounter");
+
+                function updatePromptCounter() {
+
+                    if (!promptInput || !promptCounter) {
+                        return;
+                    }
+
+                    const length =
+                        promptInput.value.length;
+
+                    promptCounter.innerText =
+                        `${length.toLocaleString()} / 5,000`;
+
+                    promptCounter.classList.remove(
+                        "warning",
+                        "danger"
+                    );
+
+                    if (length >= 4800) {
+                        promptCounter.classList.add("danger");
+                    }
+                    else if (length >= 4500) {
+                        promptCounter.classList.add("warning");
+                    }
+                }
+
+                if (promptInput) {
+
+                    promptInput.addEventListener(
+                        "input",
+                        updatePromptCounter
+                    );
+
+                    promptInput.addEventListener(
+                        "keydown",
+                        function (event) {
+
+                            if (
+                                (event.ctrlKey || event.metaKey) &&
+                                event.key === "Enter"
+                            ) {
+                                event.preventDefault();
+                                evaluatePrompt();
+                            }
+                        }
+                    );
+
+                    updatePromptCounter();
+                }
+
+            }
+        );
+
+
+    </script>
+
+</body>
+
+</html>
